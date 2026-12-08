@@ -11,15 +11,18 @@ import LoginPage from './features/auth/LoginPage';
 import Sidebar from './components/Sidebar';
 import Header from './components/Header';
 
-// Sidebar + Header ni bitta qobiqqa oluvchi layout
-function AppShell() {
+interface AppShellProps {
+  user: AuthUser | null;
+  onLogout: () => void;
+}
+
+function AppShell({ user, onLogout }: AppShellProps) {
   return (
     <div className="flex h-screen bg-[#FAFAFB] text-gray-900 font-sans overflow-hidden">
       <Sidebar />
       <div className="flex-1 flex flex-col min-w-0">
-        <Header />
+        <Header user={user} onLogout={onLogout} />
         <main className="flex-1 overflow-y-auto px-8 py-6">
-          {/* Tanlangan ichki sahifa shu yerda ko'rinadi */}
           <Outlet />
         </main>
       </div>
@@ -27,7 +30,6 @@ function AppShell() {
   );
 }
 
-// Hali tayyorlanayotgan sahifalar uchun vaqtinchalik komponent
 function PlaceholderPage({ title }: { title: string }) {
   return (
     <div className="bg-white border border-gray-200 rounded-xl p-6">
@@ -53,12 +55,20 @@ export default function App() {
     setUser(null);
   };
 
-  // handleLogout ni keyin Header yoki Sidebar ga prop qilib uzatamiz
-  void handleLogout;
-
   return (
     <BrowserRouter>
       <Routes>
+        {/* Bosh sahifa ("/") */}
+        <Route
+          path="/"
+          element={
+            <Navigate
+              to={isAuthenticated ? '/dashboard' : '/login'}
+              replace
+            />
+          }
+        />
+
         {/* 1. OCHIQ SAHIFALAR (faqat login qilmaganlar uchun) */}
         <Route element={<PublicRoute isAuthenticated={isAuthenticated} />}>
           <Route
@@ -73,7 +83,7 @@ export default function App() {
 
         {/* 2. HIMOYALANGAN SAHIFALAR (faqat login qilganlar uchun) */}
         <Route element={<ProtectedRoute isAuthenticated={isAuthenticated} />}>
-          <Route element={<AppShell />}>
+          <Route element={<AppShell user={user} onLogout={handleLogout} />}>
             <Route
               path="/dashboard"
               element={<PlaceholderPage title="Dashboard (/dashboard)" />}
