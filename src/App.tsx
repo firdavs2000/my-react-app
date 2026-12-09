@@ -9,6 +9,10 @@ import {
 import type { AuthUser } from './features/auth/types';
 import LoginPage from './features/auth/LoginPage';
 import RegisterPage from './features/auth/RegisterPage';
+import ForgotPasswordPage from './features/auth/ForgotPasswordPage';
+import CheckEmailPage from './features/auth/CheckEmailPage';
+import ResetPasswordPage from './features/auth/ResetPasswordPage';
+import AuthSuccessPage from './features/auth/AuthSuccessPage';
 import Sidebar from './components/Sidebar';
 import Header from './components/Header';
 
@@ -80,6 +84,10 @@ export default function App() {
             path="/register"
             element={<RegisterPage onAuthSuccess={handleAuthSuccess} />}
           />
+          <Route path="/forgot-password" element={<ForgotPasswordPage />} />
+          <Route path="/check-email" element={<CheckEmailPage />} />
+          <Route path="/reset-password" element={<ResetPasswordPage />} />
+          <Route path="/auth-success" element={<AuthSuccessPage />} />
         </Route>
 
         {/* 2. HIMOYALANGAN SAHIFALAR (faqat login qilganlar uchun) */}
