@@ -8,6 +8,7 @@ import {
 } from './features/auth/authStorage';
 import type { AuthUser } from './features/auth/types';
 import LoginPage from './features/auth/LoginPage';
+import RegisterPage from './features/auth/RegisterPage';
 import Sidebar from './components/Sidebar';
 import Header from './components/Header';
 
@@ -77,7 +78,7 @@ export default function App() {
           />
           <Route
             path="/register"
-            element={<PlaceholderPage title="Register (/register)" />}
+            element={<RegisterPage onAuthSuccess={handleAuthSuccess} />}
           />
         </Route>
 
