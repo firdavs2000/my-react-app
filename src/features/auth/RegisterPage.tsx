@@ -2,15 +2,13 @@ import React, { useState } from 'react';
 import { Eye, EyeOff } from 'lucide-react';
 import { Link, useNavigate } from 'react-router-dom';
 import AuthLayout from './AuthLayout';
-import type { AuthUser, RegisterValues } from './types';
-
-interface RegisterPageProps {
-  onAuthSuccess: (user: AuthUser) => void;
-}
+import type { RegisterValues } from './types';
+import { registerUser } from '../../api/apiAuth';
 
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+const MIN_PASSWORD_LENGTH = 12;
 
-export default function RegisterPage({ onAuthSuccess }: RegisterPageProps) {
+export default function RegisterPage() {
   const navigate = useNavigate();
 
   const [values, setValues] = useState<RegisterValues>({
@@ -20,6 +18,8 @@ export default function RegisterPage({ onAuthSuccess }: RegisterPageProps) {
     confirmPassword: '',
   });
   const [errors, setErrors] = useState<Partial<Record<keyof RegisterValues, string>>>({});
+  const [submitError, setSubmitError] = useState<string | null>(null);
+  const [isSubmitting, setIsSubmitting] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
 
   const validate = (): boolean => {
@@ -41,8 +41,8 @@ export default function RegisterPage({ onAuthSuccess }: RegisterPageProps) {
 
     if (!values.password) {
       nextErrors.password = 'Please create a password';
-    } else if (values.password.length < 6) {
-      nextErrors.password = 'Password must be at least 6 characters';
+    } else if (values.password.length < MIN_PASSWORD_LENGTH) {
+      nextErrors.password = `Password must be at least ${MIN_PASSWORD_LENGTH} characters`;
     }
 
     if (!values.confirmPassword) {
@@ -55,18 +55,28 @@ export default function RegisterPage({ onAuthSuccess }: RegisterPageProps) {
     return Object.keys(nextErrors).length === 0;
   };
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    setSubmitError(null);
     if (!validate()) return;
 
-    const newUser: AuthUser = {
-      id: `user-${Date.now()}`,
-      name: values.name.trim(),
-      email: values.email.trim(),
-    };
+    setIsSubmitting(true);
+    try {
+      const res = await registerUser({
+        name: values.name.trim(),
+        email: values.email.trim(),
+        password: values.password,
+      });
 
-    onAuthSuccess(newUser);
-    navigate('/dashboard', { replace: true });
+      navigate('/login', {
+        replace: true,
+        state: { message: res.message || 'Account request accepted. Please sign in.' },
+      });
+    } catch (err) {
+      setSubmitError(err instanceof Error ? err.message : 'Something went wrong');
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   return (
@@ -75,6 +85,12 @@ export default function RegisterPage({ onAuthSuccess }: RegisterPageProps) {
       subtitle="Start managing projects and tasks with your team."
     >
       <form onSubmit={handleSubmit} noValidate className="space-y-3.5">
+        {submitError && (
+          <div className="p-2.5 rounded-lg bg-red-50 border border-red-200 text-[12px] text-red-700">
+            {submitError}
+          </div>
+        )}
+
         <div>
           <label
             htmlFor="register-name"
@@ -88,9 +104,7 @@ export default function RegisterPage({ onAuthSuccess }: RegisterPageProps) {
             value={values.name}
             onChange={(e) => {
               setValues((prev) => ({ ...prev, name: e.target.value }));
-              if (errors.name) {
-                setErrors((prev) => ({ ...prev, name: undefined }));
-              }
+              if (errors.name) setErrors((prev) => ({ ...prev, name: undefined }));
             }}
             placeholder="Firdavs Komilov"
             className={`w-full px-3.5 py-2.5 rounded-lg border text-[13px] text-[#111827] placeholder:text-[#9CA3AF] focus:outline-none ${
@@ -117,9 +131,7 @@ export default function RegisterPage({ onAuthSuccess }: RegisterPageProps) {
             value={values.email}
             onChange={(e) => {
               setValues((prev) => ({ ...prev, email: e.target.value }));
-              if (errors.email) {
-                setErrors((prev) => ({ ...prev, email: undefined }));
-              }
+              if (errors.email) setErrors((prev) => ({ ...prev, email: undefined }));
             }}
             placeholder="you@example.com"
             className={`w-full px-3.5 py-2.5 rounded-lg border text-[13px] text-[#111827] placeholder:text-[#9CA3AF] focus:outline-none ${
@@ -147,11 +159,15 @@ export default function RegisterPage({ onAuthSuccess }: RegisterPageProps) {
               value={values.password}
               onChange={(e) => {
                 setValues((prev) => ({ ...prev, password: e.target.value }));
-                if (errors.password) {
-                  setErrors((prev) => ({ ...prev, password: undefined }));
+                if (errors.password || errors.confirmPassword) {
+                  setErrors((prev) => ({
+                    ...prev,
+                    password: undefined,
+                    confirmPassword: undefined,
+                  }));
                 }
               }}
-              placeholder="At least 6 characters"
+              placeholder={`At least ${MIN_PASSWORD_LENGTH} characters`}
               className={`w-full pl-3.5 pr-10 py-2.5 rounded-lg border text-[13px] text-[#111827] placeholder:text-[#9CA3AF] focus:outline-none ${
                 errors.password
                   ? 'border-red-500 focus:border-red-500'
@@ -184,15 +200,9 @@ export default function RegisterPage({ onAuthSuccess }: RegisterPageProps) {
             type={showPassword ? 'text' : 'password'}
             value={values.confirmPassword}
             onChange={(e) => {
-              setValues((prev) => ({
-                ...prev,
-                confirmPassword: e.target.value,
-              }));
+              setValues((prev) => ({ ...prev, confirmPassword: e.target.value }));
               if (errors.confirmPassword) {
-                setErrors((prev) => ({
-                  ...prev,
-                  confirmPassword: undefined,
-                }));
+                setErrors((prev) => ({ ...prev, confirmPassword: undefined }));
               }
             }}
             placeholder="Repeat your password"
@@ -211,9 +221,10 @@ export default function RegisterPage({ onAuthSuccess }: RegisterPageProps) {
 
         <button
           type="submit"
-          className="w-full mt-1 py-2.5 px-4 rounded-lg bg-[#5648f5] hover:bg-[#4638e0] text-white text-[13px] font-semibold transition-colors cursor-pointer"
+          disabled={isSubmitting}
+          className="w-full mt-1 py-2.5 px-4 rounded-lg bg-[#5648f5] hover:bg-[#4638e0] disabled:opacity-60 text-white text-[13px] font-semibold transition-colors cursor-pointer"
         >
-          Create account
+          {isSubmitting ? 'Creating account...' : 'Create account'}
         </button>
       </form>
 

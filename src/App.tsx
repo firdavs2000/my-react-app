@@ -20,6 +20,10 @@ interface AppShellProps {
   user: AuthUser | null;
   onLogout: () => void;
 }
+const handleLogout = () => {
+  localStorage.removeItem('token');
+  Navigate('/login', { replace: true });
+};
 
 function AppShell({ user, onLogout }: AppShellProps) {
   return (
