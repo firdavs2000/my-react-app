@@ -1,31 +1,67 @@
-export interface RegisterPayload {
-  email: string;
+
+import { apiRequest } from "./client";
+
+// REGISTER TYPES
+export type RegisterPayload = {
   name: string;
+  email: string;
   password: string;
-}
+};
 
-export interface MessageResponse {
+// LOGIN TYPES
+export type LoginPayload = {
+  email: string;
+  password: string;
+};
+
+export type LoginResponse = {
+  accessToken: string;
+  tokenType: string;
+  expiresIn: number;
+  user: {
+    id: string;
+    email: string;
+    name: string;
+    emailVerifiedAt: string | null;
+    createdAt: string;
+  };
+};
+
+// GENERAL RESPONSE
+export type AuthResponse = {
   message: string;
-}
+};
 
-const API_BASE_URL = import.meta.env.VITE_API_URL ?? '';
+// AUTH API
+export const authApi = {
+  // REGISTER
+  register: (data: RegisterPayload) =>
+    apiRequest<AuthResponse>("/auth/register", {
+      method: "POST",
+      body: JSON.stringify(data),
+    }),
 
-export async function registerUser(payload: RegisterPayload): Promise<MessageResponse> {
-  const response = await fetch(`${API_BASE_URL}/api/v1/auth/register`, {
-    method: 'POST',
-    headers: {
-      'Content-Type': 'application/json',
-    },
-    body: JSON.stringify(payload),
-  });
+  // LOGIN
+  login: (data: LoginPayload) =>
+    apiRequest<LoginResponse>("/auth/login", {
+      method: "POST",
+      body: JSON.stringify(data),
+    }),
 
-  const data = await response.json().catch(() => null);
+  // VERIFY EMAIL
+  verifyEmail: (token: string) =>
+    apiRequest<AuthResponse>("/auth/verify-email", {
+      method: "POST",
+      body: JSON.stringify({ token }),
+    }),
 
-  if (!response.ok) {
-    const errorMessage =
-      data?.message || data?.detail || 'Registration failed. Please try again.';
-    throw new Error(errorMessage);
-  }
+  // RESEND VERIFICATION
+  resendVerification: (email: string) =>
+    apiRequest<AuthResponse>("/auth/resend-verification", {
+      method: "POST",
+      body: JSON.stringify({ email }),
+    }),
 
-  return data as MessageResponse;
-}
+  // CURRENT USER
+  me: () => apiRequest("/auth/me"),
+};

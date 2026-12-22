@@ -15,6 +15,8 @@ import ResetPasswordPage from './features/auth/ResetPasswordPage';
 import AuthSuccessPage from './features/auth/AuthSuccessPage';
 import Sidebar from './components/Sidebar';
 import Header from './components/Header';
+import VerifyEmailPage from './features/auth/VeriefyEmailPage';
+import ResendVerificationPage from './features/auth/ResendVerificationPage';
 
 interface AppShellProps {
   user: AuthUser | null;
@@ -92,6 +94,12 @@ export default function App() {
           <Route path="/check-email" element={<CheckEmailPage />} />
           <Route path="/reset-password" element={<ResetPasswordPage />} />
           <Route path="/auth-success" element={<AuthSuccessPage />} />
+          <Route path="/check-email" element={<CheckEmailPage />} />
+          <Route path="/verify-email" element={<VerifyEmailPage />} />
+          <Route
+  path="/resend-verification"
+  element={<ResendVerificationPage />}
+/>
         </Route>
 
         {/* 2. HIMOYALANGAN SAHIFALAR (faqat login qilganlar uchun) */}
