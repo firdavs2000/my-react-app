@@ -14,6 +14,7 @@ export type LoginPayload = {
   password: string;
 };
 
+// LOGIN RESPONSE
 export type LoginResponse = {
   accessToken: string;
   tokenType: string;
@@ -49,13 +50,13 @@ export const authApi = {
     }),
 
   // VERIFY EMAIL
-  verifyEmail: (token: string) =>
-    apiRequest<AuthResponse>("/auth/verify-email", {
-      method: "POST",
-      body: JSON.stringify({ token }),
-    }),
+  // verifyEmail: (token: string) =>
+  //   apiRequest<AuthResponse>("/auth/verify-email", {
+  //     method: "POST",
+  //     body: JSON.stringify({ token }),
+  //   }),
 
-  // RESEND VERIFICATION
+  // RESEND VERIFICATION EMAIL
   resendVerification: (email: string) =>
     apiRequest<AuthResponse>("/auth/resend-verification", {
       method: "POST",

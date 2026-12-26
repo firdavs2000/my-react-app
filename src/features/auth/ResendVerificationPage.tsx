@@ -1,5 +1,6 @@
 
 import { useState } from "react";
+import type { FormEvent } from "react";
 import { Mail, CheckCircle, AlertCircle } from "lucide-react";
 import { Link } from "react-router-dom";
 import AuthLayout from "./AuthLayout";
@@ -11,16 +12,26 @@ export default function ResendVerificationPage() {
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
 
-  const handleResend = async (e: React.FormEvent) => {
+  const handleResend = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
+
+    const trimmedEmail = email.trim();
+
+    if (!trimmedEmail) {
+      setError("Please enter your email address.");
+      return;
+    }
 
     setLoading(true);
     setMessage("");
     setError("");
 
     try {
-      const response = await authApi.resendVerification(email.trim());
-      setMessage(response.message || "Verification email sent successfully!");
+      const response = await authApi.resendVerification(trimmedEmail);
+
+      setMessage(
+        response.message || "Verification email sent successfully!"
+      );
     } catch (err) {
       setError(
         err instanceof Error
@@ -57,23 +68,32 @@ export default function ResendVerificationPage() {
 
       <form onSubmit={handleResend} className="space-y-4">
         <div>
-          <label className="block text-sm font-medium mb-2">
+          <label
+            htmlFor="resend-email"
+            className="block text-sm font-medium mb-2"
+          >
             Email address
           </label>
 
           <input
+            id="resend-email"
             type="email"
             value={email}
-            onChange={(e) => setEmail(e.target.value)}
+            onChange={(e) => {
+              setEmail(e.target.value);
+              setError("");
+              setMessage("");
+            }}
             placeholder="developer@example.com"
             required
-            className="w-full px-4 py-3 rounded-lg border border-gray-300 outline-none focus:border-[#5648f5]"
+            disabled={loading}
+            className="w-full px-4 py-3 rounded-lg border border-gray-300 outline-none focus:border-[#5648f5] disabled:opacity-60"
           />
         </div>
 
         <button
           type="submit"
-          disabled={loading}
+          disabled={loading || !email.trim()}
           className="w-full py-3 rounded-lg bg-[#5648f5] text-white font-semibold disabled:opacity-60"
         >
           {loading ? "Sending..." : "Resend verification email"}
@@ -81,7 +101,10 @@ export default function ResendVerificationPage() {
       </form>
 
       <p className="text-sm text-center mt-5">
-        <Link to="/login" className="text-[#5648f5] font-semibold">
+        <Link
+          to="/login"
+          className="text-[#5648f5] font-semibold"
+        >
           Back to login
         </Link>
       </p>

@@ -1,6 +1,5 @@
-
 import React, { useState } from "react";
-import { Eye, EyeOff, Mail, CheckCircle } from "lucide-react";
+import { Eye, EyeOff, Mail, CheckCircle, AlertCircle } from "lucide-react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import AuthLayout from "./AuthLayout";
 import type { AuthUser, LoginValues } from "./types";
@@ -31,7 +30,6 @@ export default function LoginPage({ onAuthSuccess }: LoginPageProps) {
 
   const [apiError, setApiError] = useState("");
   const [successMessage, setSuccessMessage] = useState("");
-
   const [emailNotVerified, setEmailNotVerified] = useState(false);
 
   const state = location.state as {
@@ -98,17 +96,20 @@ export default function LoginPage({ onAuthSuccess }: LoginPageProps) {
       const message =
         error instanceof Error ? error.message : "Login failed";
 
-      console.error("Login error:", error);
+      console.error("Login error message:", message);
 
       if (
         message.toLowerCase().includes("verify your email") ||
         message.toLowerCase().includes("email not verified")
       ) {
         setEmailNotVerified(true);
-        setApiError("Please verify your email before signing in.");
+        setApiError(
+          "Please verify your email before signing in."
+        );
       } else {
         setApiError(message);
       }
+
     } finally {
       setLoading(false);
     }
@@ -135,11 +136,13 @@ export default function LoginPage({ onAuthSuccess }: LoginPageProps) {
       );
 
     } catch (error) {
-      setApiError(
+      const message =
         error instanceof Error
           ? error.message
-          : "Could not resend verification email."
-      );
+          : "Could not resend verification email.";
+
+      setApiError(message);
+
     } finally {
       setResendLoading(false);
     }
@@ -221,7 +224,7 @@ export default function LoginPage({ onAuthSuccess }: LoginPageProps) {
               id="login-password"
               type={showPassword ? "text" : "password"}
               value={values.password}
-              disabled={loading}
+              disabled={loading || resendLoading}
               onChange={(e) => {
                 setValues((prev) => ({
                   ...prev,
@@ -262,7 +265,7 @@ export default function LoginPage({ onAuthSuccess }: LoginPageProps) {
           )}
         </div>
 
-        {/* EMAIL VERIFICATION ERROR */}
+        {/* EMAIL NOT VERIFIED */}
         {emailNotVerified && (
           <div className="p-3 rounded-lg bg-amber-50 border border-amber-200">
             <div className="flex gap-2">
@@ -294,9 +297,10 @@ export default function LoginPage({ onAuthSuccess }: LoginPageProps) {
 
         {/* GENERAL ERROR */}
         {apiError && !emailNotVerified && (
-          <p className="text-[12px] text-red-600">
-            {apiError}
-          </p>
+          <div className="flex gap-2 p-3 rounded-lg bg-red-50 border border-red-200 text-red-600">
+            <AlertCircle size={16} className="shrink-0" />
+            <p className="text-[12px]">{apiError}</p>
+          </div>
         )}
 
         {/* SUCCESS */}

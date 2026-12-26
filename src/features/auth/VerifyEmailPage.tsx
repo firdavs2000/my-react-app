@@ -35,7 +35,6 @@ export default function VerifyEmailPage() {
       setTimeout(() => {
         navigate("/login", { replace: true });
       }, 2000);
-
     } catch (err) {
       setError(
         err instanceof Error
@@ -88,6 +87,16 @@ export default function VerifyEmailPage() {
           Please open the verification link sent to your email.
         </p>
       )}
+
+      <p className="text-[12px] text-[#6B7280] mt-3">
+        Didn't receive the email?{" "}
+        <Link
+          to="/resend-verification"
+          className="font-semibold text-[#5648f5] hover:underline"
+        >
+          Resend email
+        </Link>
+      </p>
 
       <p className="text-[12px] text-[#6B7280] mt-5">
         <Link
